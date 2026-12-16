@@ -6,6 +6,11 @@ on:
 jobs:
   say-hello:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write # Required for OIDC authentication
     steps:
       - uses: actions/checkout@v5
 
