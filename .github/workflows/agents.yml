@@ -17,4 +17,4 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          prompt: "תכתוב hello ohad"
+          prompt: "write me random story with 2 sentences only, 100 char max"
