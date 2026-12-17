@@ -55,6 +55,12 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           path: target-repo
           fetch-depth: 0
+      # 3.5 הוסף את השלב הזה כאן (ממש לפני הרצת קלוד)
+      - name: Setup Claude Agents in Workspace Root
+        run: |
+          mkdir -p .claude
+          cp -r qa-agents/.claude/* .claude/
+          if [ -f qa-agents/CLAUDE.md ]; then cp qa-agents/CLAUDE.md ./CLAUDE.md; fi
 
       # 4. הרצת קלוד בצורה דינמית לפי סוג האירוע שהגיע
       - name: Run Claude Universal Agent
