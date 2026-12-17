@@ -84,7 +84,7 @@ jobs:
             Instructions:
             1. Use the guidelines and subagents in './qa-agents' and inspect the code in './target-repo'.
             2. Adapt your action based on the Event Type ($EVENT_TYPE):
-               - If it is an Issue event: Execute the requested task/prompt and post your response back to the issue using:
+               - If it is an Issue event: Execute the requested task/prompt, use agent @issue_agent only and post your response back to the issue using:
                  gh issue comment $ITEM_NUM --repo $TARGET_REPO --body "<your summary>"
                - If it is a Pull Request event: Inspect the code changes using 'git -C ./target-repo diff origin/$BASE_BRANCH...HEAD', review test coverage/gaps, and post your review using:
                  gh pr comment $ITEM_NUM --repo $TARGET_REPO --body "<your review>"
