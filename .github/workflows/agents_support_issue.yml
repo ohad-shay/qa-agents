@@ -1,25 +1,28 @@
-name: QA Issue Agent
+name: QA Universal AI Agent
 
 on:
-  # טריגר להפעלה מרחוק דרך n8n כשנפתח Issue באחד הריפוזיטוריז
+  # השמטת 'types:' גורמת ל-Workflow להאזין לכל אירוע שנשלח מבחוץ (Issue, PR, וכו')
   repository_dispatch:
-    types: [issue-qa-task]
 
-  # מאפשר הרצה ידנית מתוך לשונית Actions לבדיקה ראשונית
+  # מאפשר הרצה ידנית לבדיקות עבור כל סוג אירוע
   workflow_dispatch:
     inputs:
+      event_type:
+        description: 'Event type (e.g. issue-qa-task, pr-qa-review)'
+        required: true
+        default: 'issue-qa-task'
       repo_name:
-        description: 'Repository where the issue was opened (e.g. my-app)'
+        description: 'Target repository name (e.g. repo_consumer_issue)'
         required: true
-      issue_number:
-        description: 'Issue number'
-        required: true
+      item_number:
+        description: 'Issue or PR number (optional)'
+        required: false
       prompt_body:
-        description: 'Prompt text'
-        required: true
+        description: 'Prompt or instructions'
+        required: false
 
 jobs:
-  run-issue-agent:
+  run-qa-agent:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -37,43 +40,52 @@ jobs:
           private-key: ${{ secrets.QA_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
 
-      # 2. הורדת הריפו המרכזי שלך (qa-ai-agents) בשביל קבצי ההנחיות והסוכנים
+      # 2. הורדת הריפו המרכזי שלך (qa-agents) בשביל קבצי ההנחיות והסוכנים
       - name: Checkout QA Agents Repo
         uses: actions/checkout@v5
         with:
-          path: qa-ai-agents
+          path: qa-agents
 
-      # 3. הורדת הריפו הספציפי שבו נפתח ה-Issue
+      # 3. הורדת ריפו היעד (עם היסטוריה מלאה כדי שתומך גם ב-git diff עבור PR)
       - name: Checkout Target Repo
+        if: github.event.client_payload.repo_name != '' || inputs.repo_name != ''
         uses: actions/checkout@v5
         with:
-          repository: ${{ github.repository_owner }}/${{ github.event.client_payload.repo_name || inputs.repo_name }}
+          repository: ${{ contains(github.event.client_payload.repo_name || inputs.repo_name, '/') && (github.event.client_payload.repo_name || inputs.repo_name) || format('{0}/{1}', github.repository_owner, github.event.client_payload.repo_name || inputs.repo_name) }}
           token: ${{ steps.app-token.outputs.token }}
           path: target-repo
+          fetch-depth: 0
 
-      # 4. הרצת קלוד עם הפרומפט מתוך ה-Issue וכתיבת תשובה חזרה לאותו Issue
-      - name: Run Claude on Issue
+      # 4. הרצת קלוד בצורה דינמית לפי סוג האירוע שהגיע
+      - name: Run Claude Universal Agent
         id: claude
         uses: anthropics/claude-code-action@v1
         env:
-          TASK_TITLE: ${{ github.event.client_payload.prompt_title || 'Manual Test' }}
-          TASK_PROMPT: ${{ github.event.client_payload.prompt_body || inputs.prompt_body }}
-          TARGET_REPO: ${{ github.repository_owner }}/${{ github.event.client_payload.repo_name || inputs.repo_name }}
-          ISSUE_NUM: ${{ github.event.client_payload.issue_number || inputs.issue_number }}
+          EVENT_TYPE: ${{ github.event.action || inputs.event_type }}
+          TARGET_REPO: ${{ contains(github.event.client_payload.repo_name || inputs.repo_name, '/') && (github.event.client_payload.repo_name || inputs.repo_name) || format('{0}/{1}', github.repository_owner, github.event.client_payload.repo_name || inputs.repo_name) }}
+          # תומך גם ב-item_number כללי וגם ב-issue_number / pr_number ספציפיים
+          ITEM_NUM: ${{ github.event.client_payload.item_number || github.event.client_payload.issue_number || github.event.client_payload.pr_number || inputs.item_number }}
+          TASK_TITLE: ${{ github.event.client_payload.prompt_title || github.event.client_payload.title || '' }}
+          TASK_PROMPT: ${{ github.event.client_payload.prompt_body || github.event.client_payload.body || inputs.prompt_body }}
+          BASE_BRANCH: ${{ github.event.client_payload.base_branch || 'main' }}
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ steps.app-token.outputs.token }}
           show_full_output: true
           prompt: |
-            You are a QA AI Agent triggered by a GitHub Issue.
+            You are a Universal QA AI Agent triggered by a GitHub event.
+            Event Type: $EVENT_TYPE
             Target Repository: $TARGET_REPO (checked out locally at './target-repo')
-            Issue Number: #$ISSUE_NUM
-            Issue Title: $TASK_TITLE
-
-            User Prompt from Issue:
+            Item Number (Issue/PR): #$ITEM_NUM
+            Title: $TASK_TITLE
+            Details / Prompt:
             $TASK_PROMPT
 
             Instructions:
-            1. Execute the user prompt above using the files in './target-repo' and guidelines in './qa-ai-agents'.
-            2. Once finished, post a clear summary of what you did as a comment on Issue #$ISSUE_NUM in repository $TARGET_REPO using:
-               gh issue comment $ISSUE_NUM --repo $TARGET_REPO --body "<your summary>"
+            1. Use the guidelines and subagents in './qa-agents' and inspect the code in './target-repo'.
+            2. Adapt your action based on the Event Type ($EVENT_TYPE):
+               - If it is an Issue event: Execute the requested task/prompt and post your response back to the issue using:
+                 gh issue comment $ITEM_NUM --repo $TARGET_REPO --body "<your summary>"
+               - If it is a Pull Request event: Inspect the code changes using 'git -C ./target-repo diff origin/$BASE_BRANCH...HEAD', review test coverage/gaps, and post your review using:
+                 gh pr comment $ITEM_NUM --repo $TARGET_REPO --body "<your review>"
+               - For any other event type: Follow the instructions in the Details/Prompt and report back appropriately.
