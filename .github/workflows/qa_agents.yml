@@ -104,6 +104,7 @@ jobs:
             2. Adapt your action based on the Event Type ($EVENT_TYPE):
                - If it is an Issue event: Execute the requested task/prompt, use agent @issue_agent only and post your response back to the issue using:
                  gh issue comment $ITEM_NUM --repo $TARGET_REPO --body "<your summary>"
-               - If it is a ci-failure-triage event: Inspect allure results, use agent @allure_analyze_aganet only, and post your review using:
-                 gh pr comment $ITEM_NUM --repo $TARGET_REPO --body "<your review>"
+               - If it is a ci-failure-triage event: Inspect allure results, use agent @allure_analyze_aganet only,
+                 and publish your full analysis directly to this workflow run summary by appending it to the file defined 
+                 in the $GITHUB_STEP_SUMMARY environment variable (for example: cat << 'EOF' >> "$GITHUB_STEP_SUMMARY").
                - For any other event type: Follow the instructions in the Details/Prompt and report back appropriately.
