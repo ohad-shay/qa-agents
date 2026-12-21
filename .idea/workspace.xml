@@ -19,23 +19,23 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0000298288456912" />
-      <entry key="S5" value="1.030357614610653" />
-      <entry key="S10" value="1.3386644209627203" />
-      <entry key="S30" value="2.745650887043539" />
-      <entry key="S60" value="3.6531198348999236" />
-      <entry key="M2" value="4.496181062946616" />
-      <entry key="M5" value="8.455625415632525" />
-      <entry key="M10" value="15.757254314449487" />
-      <entry key="M15" value="20.615981750053432" />
-      <entry key="M30" value="27.684302156035773" />
-      <entry key="H1" value="32.354419074323005" />
-      <entry key="H2" value="35.04322714397493" />
-      <entry key="H4" value="36.486480482968716" />
-      <entry key="D1" value="37.74272158533117" />
-      <entry key="W1" value="37.9631209314047" />
+      <entry key="MS100" value="1.8318204383379346" />
+      <entry key="MS500" value="4.773033377253618" />
+      <entry key="S2" value="13.869696498338294" />
+      <entry key="S5" value="22.938328164479735" />
+      <entry key="S10" value="28.075272246766303" />
+      <entry key="S30" value="32.56301616875476" />
+      <entry key="S60" value="35.74178912703353" />
+      <entry key="M2" value="43.67036626422676" />
+      <entry key="M5" value="59.64430511507511" />
+      <entry key="M10" value="73.61779183334933" />
+      <entry key="M15" value="82.06854025658043" />
+      <entry key="M30" value="94.77848579222945" />
+      <entry key="H1" value="103.66079084110035" />
+      <entry key="H2" value="108.97670617229342" />
+      <entry key="H4" value="111.8932990432436" />
+      <entry key="D1" value="114.4684093042495" />
+      <entry key="W1" value="114.92371214119332" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
@@ -57,23 +57,23 @@
       <entry key="W1" value="0.0" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.9395227492140118" />
-      <entry key="MS500" value="0.9876008614453725" />
-      <entry key="S2" value="0.9969154329737238" />
-      <entry key="S5" value="1.0290698502509859" />
-      <entry key="S10" value="1.3378018072635272" />
-      <entry key="S30" value="2.745017437753345" />
-      <entry key="S60" value="3.6526896456536435" />
-      <entry key="M2" value="4.495902111933124" />
-      <entry key="M5" value="8.455385660944993" />
-      <entry key="M10" value="15.75703849237353" />
-      <entry key="M15" value="20.61579906998739" />
-      <entry key="M30" value="27.684183961608532" />
-      <entry key="H1" value="32.35435140909386" />
-      <entry key="H2" value="35.04319088676866" />
-      <entry key="H4" value="36.486461709153126" />
-      <entry key="D1" value="37.74271836324366" />
-      <entry key="W1" value="37.963120468778996" />
+      <entry key="MS100" value="1.7557173778671888" />
+      <entry key="MS500" value="4.7205724041592205" />
+      <entry key="S2" value="13.833818248053472" />
+      <entry key="S5" value="22.915029220720466" />
+      <entry key="S10" value="28.061085855180007" />
+      <entry key="S30" value="32.5575477255306" />
+      <entry key="S60" value="35.73878420106143" />
+      <entry key="M2" value="43.66851811772972" />
+      <entry key="M5" value="59.64326687629322" />
+      <entry key="M10" value="73.61712370982929" />
+      <entry key="M15" value="82.06803235912471" />
+      <entry key="M30" value="94.77818475370134" />
+      <entry key="H1" value="103.66062398079157" />
+      <entry key="H2" value="108.97661788259794" />
+      <entry key="H4" value="111.89325357030393" />
+      <entry key="D1" value="114.46840153048434" />
+      <entry key="W1" value="114.92371102573844" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo"><![CDATA[{
@@ -95,7 +95,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "check1",
+    "git-widget-placeholder": "main",
     "javascript.preferred.runtime.type.id": "node",
     "junie.onboarding.icon.badge.shown": "true",
     "last_opened_file_path": "/Users/ohad/WebstormProjects/qa-agents",
@@ -123,7 +123,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1797529250755</updated>
-      <workItem from="1797529251757" duration="1400000" />
+      <workItem from="1797529251757" duration="3729000" />
     </task>
     <servers />
   </component>
