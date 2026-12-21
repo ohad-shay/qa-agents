@@ -55,14 +55,15 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           path: target-repo
           fetch-depth: 0
-      # 3.5 הוסף את השלב הזה כאן (ממש לפני הרצת קלוד)
+
+      # 3.5 העתקת הגדרות הסוכנים לשורש סביבת העבודה
       - name: Setup Claude Agents in Workspace Root
         run: |
           mkdir -p .claude
           cp -r qa-agents/.claude/* .claude/
           if [ -f qa-agents/CLAUDE.md ]; then cp qa-agents/CLAUDE.md ./CLAUDE.md; fi
 
-       #     # 3.6 הורדת תוצאות Allure מהריצה שהסתיימה (אם הגיע run_id
+      # 3.6 הורדת תוצאות Allure מהריצה שהסתיימה (אם הגיע run_id)
       - name: Download Allure Results Artifact
         if: github.event.client_payload.run_id != ''
         env:
@@ -82,6 +83,25 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # 3.7 חיבור שרת ה-MCP המרוחק של ה-RAG (Cloudflare Worker)
+      - name: Setup RAG MCP Server
+        run: |
+          SUB="qaagents.ohadshay"
+          DOM="workers.dev"
+          cat << EOF > .mcp.json
+          {
+            "mcpServers": {
+              "qa-rag": {
+                "type": "http",
+                "url": "https://${SUB}.${DOM}/mcp",
+                "headers": {
+                  "Authorization": "Bearer ${{ secrets.RAG_API_KEY }}"
+                }
+              }
+            }
+          }
+          EOF
+
       # 4. הרצת קלוד בצורה דינמית לפי סוג האירוע שהגיע
       - name: Run Claude Universal Agent
         id: claude
@@ -98,6 +118,7 @@ jobs:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ steps.app-token.outputs.token }}
           show_full_output: true
+          claude_args: '--allowedTools "mcp__qa-rag__search_qa_knowledge"'
           prompt: |
             You are a Universal QA AI Agent triggered by a GitHub event.
             Event Type: $EVENT_TYPE
@@ -108,8 +129,9 @@ jobs:
             $TASK_PROMPT
 
             Instructions:
-            1. Use the guidelines and subagents in './qa-agents' and inspect the code in './target-repo'.
-            2. Adapt your action based on the Event Type ($EVENT_TYPE):
+            1. Always check the QA knowledge base using the 'search_qa_knowledge' MCP tool when you need product rules, specs, or past context.
+            2. Use the guidelines and subagents in './qa-agents' and inspect the code in './target-repo'.
+            3. Adapt your action based on the Event Type ($EVENT_TYPE):
                - If it is an Issue event: Execute the requested task/prompt, use agent @issue_agent only and post your response back to the issue using:
                  gh issue comment $ITEM_NUM --repo $TARGET_REPO --body "<your summary>"
                - If it is a ci-failure-triage event: Inspect allure results, use agent @allure_analyze_aganet only,
