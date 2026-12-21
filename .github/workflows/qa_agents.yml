@@ -73,6 +73,14 @@ jobs:
           mkdir -p ./allure-results
           gh run download "$RUN_ID" --repo "$TARGET_REPO" --dir ./allure-results || echo "No artifacts found for this run"
 
+      - name: Upload Allure Results Artifact
+        if: github.event.client_payload.run_id != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ github.event.client_payload.run_id }}
+          path: ./allure-results
+          if-no-files-found: warn
+          retention-days: 14
 
       # 4. הרצת קלוד בצורה דינמית לפי סוג האירוע שהגיע
       - name: Run Claude Universal Agent
