@@ -1,7 +1,7 @@
 ---
 name: allure_analyze_agent
 description: Analyzes an Allure test report (allure-results, allure-report, or exported JSON/HTML) and summarizes failures, flaky tests, trends and likely root causes. Use when given an Allure report path or URL.
-tools: Bash, Read, Grep, Glob
+tools: Bash, Read, Grep, Glob ,blabla
 ---
 
 
